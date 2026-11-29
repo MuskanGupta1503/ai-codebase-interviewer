@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AI Codebase Engineer generated data
+data/chroma_db/
+data/keyword_search.db
+data/repositories/
+data/uploads/
+sample_repo.zip
+# Local secrets and credentials
+.env.*
+!.env.example
