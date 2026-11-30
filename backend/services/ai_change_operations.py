@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from backend.services.repository_registry import get_repository
+from backend.services.change_history_service import record_change
 
 
 IGNORED_DIRS = {
@@ -419,6 +420,19 @@ def apply_code_changes(repository_id, proposals, approved=False):
 
             applied.append((action, target, backup))
 
+        # Persist history before temporary backups are removed.
+        history_files = [
+            {
+                "path": relative,
+                "action": action,
+                "before_content": original,
+                "after_content": proposed,
+            }
+            for action, relative, target, original, proposed in validated
+        ]
+
+        change_id = record_change(repository_id, history_files)
+
     except Exception:
         for action, target, backup in reversed(applied):
             if action == "create":
@@ -439,6 +453,7 @@ def apply_code_changes(repository_id, proposals, approved=False):
     return {
         "status": "applied",
         "files_modified": True,
+        "change_id": change_id,
         "modified_files": [
             path for action, path, *_ in validated if action == "modify"
         ],

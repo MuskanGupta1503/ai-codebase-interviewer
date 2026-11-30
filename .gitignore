@@ -231,3 +231,6 @@ sample_repo.zip
 # Local secrets and credentials
 .env.*
 !.env.example
+
+# Runtime data, uploaded repositories, databases and baselines
+data/
